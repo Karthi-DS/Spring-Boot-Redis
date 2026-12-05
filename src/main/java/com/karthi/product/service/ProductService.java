@@ -6,6 +6,10 @@ import com.karthi.product.dto.ProductResponseDto;
 import com.karthi.product.model.ProductModel;
 import com.karthi.product.dao.ProductDao;
 
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.CachePut;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.http.HttpStatus;
@@ -14,6 +18,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.util.List;
 
 @Service
+@Slf4j
 public class ProductService {
 
     private final ProductDao productRepository;
@@ -37,6 +42,8 @@ public class ProductService {
     // CREATE
     public ProductResponseDto createProduct(ProductRequestDto Dto) {
 
+        log.info("Creating a new product with name: {}", Dto.name());
+
         simulateSlowDbCall();
 
         ProductModel product = new ProductModel();
@@ -54,6 +61,7 @@ public class ProductService {
     // READ ALL
     @Transactional(readOnly = true)
     public List<ProductResponseDto> getAllProducts() {
+        log.info("Fetching all products");
 
         simulateSlowDbCall();
 
@@ -65,7 +73,10 @@ public class ProductService {
 
     // READ BY ID
     @Transactional(readOnly = true)
+    @Cacheable(value = "products", key = "#id")
     public ProductResponseDto getProductById(Integer id) {
+
+        log.info("Fetching product with ID: {} from database", id);
 
         simulateSlowDbCall();
 
@@ -79,10 +90,12 @@ public class ProductService {
     }
 
     // UPDATE
+    @CachePut(value = "products", key = "#id")
     public ProductResponseDto updateProduct(
             Integer id,
             ProductRequestDto Dto) {
 
+        log.info("Updating product with ID: {}", id);
         simulateSlowDbCall();
 
         ProductModel product = productRepository.findById(id)
@@ -102,7 +115,9 @@ public class ProductService {
     }
 
     // DELETE
+    @CacheEvict(value = "products", key = "#id")
     public void deleteProduct(Integer id) {
+        log.info("Deleting product with ID: {}", id);
 
         simulateSlowDbCall();
 

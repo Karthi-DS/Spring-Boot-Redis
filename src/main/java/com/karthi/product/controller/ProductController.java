@@ -10,7 +10,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api/products")
@@ -34,6 +33,7 @@ public class ProductController {
                 .body(response);
     }
 
+    // Create With List
     @PostMapping("/list")
     public String createListOfProduct(
             @RequestBody List<ProductRequestDto> Dtos) {
